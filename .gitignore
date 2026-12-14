@@ -15,3 +15,6 @@ docs/_build/
 .venv/
 venv/
 __pycache__/
+
+# Local Live Build config
+.CoronaLiveBuild

@@ -1,0 +1,33 @@
+name: Live Build guard
+
+# Fails when a .CoronaLiveBuild file is tracked. That file is the Solar2D Simulator's local Live
+# Build config: it belongs to one machine and never to the repository, which also ignores it.
+# The job reads only the commit's file list: the sparse checkout fetches no file contents
+# outside .github.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  refuse:
+    name: No .CoronaLiveBuild
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Refuse .CoronaLiveBuild
+        run: |
+          found=$(git ls-tree -r -z --name-only HEAD | tr '\0' '\n' | grep -E '(^|/)\.CoronaLiveBuild$' || true)
+          if [ -n "$found" ]; then
+            echo "::error::.CoronaLiveBuild must not be committed (local Live Build config):"
+            echo "$found"
+            exit 1
+          fi
+          echo "No .CoronaLiveBuild tracked."

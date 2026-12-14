@@ -1,0 +1,12 @@
+#!/bin/bash
+# Refuses a commit that adds .CoronaLiveBuild, the Solar2D Simulator's local Live Build config. Active once
+# tests/setup.sh has set core.hooksPath.
+set -uo pipefail
+
+found=$(git diff --cached --name-only -z --diff-filter=ACMR | tr '\0' '\n' | grep -E '(^|/)\.CoronaLiveBuild$' || true)
+if [[ -n "$found" ]]; then
+  echo "pre-commit: .CoronaLiveBuild must not be committed (local Live Build config):" >&2
+  echo "$found" >&2
+  exit 1
+fi
+exit 0
